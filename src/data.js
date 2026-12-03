@@ -144,7 +144,9 @@ export async function related(table,column,id,select='*'){
   if(demoMode)return(demo[table]||[]).filter(row=>row[column]===id&&!row.archived_at);
   const{data}=await request(`${table}?${column}=eq.${encodeURIComponent(id)}&archived_at=is.null&select=${encodeURIComponent(select)}&order=created_at.desc`);return data||[];
 }
-export async function save(table,record){
+const orderCreationPermit=Symbol('explicit-order-creation');
+export async function save(table,record,permit){
+  if(table==='collaborations'&&!record.id&&permit!==orderCreationPermit)throw new Error('Use + Order to create an order. Other actions must edit an existing order.');
   if(table==='shipments'&&record.firstShipmentOnly&&!record.id)return insertFirstShipment(record);
   const payload=normalizeWritePayload(record,table);
   if(demoMode){const rows=demo[table]||(demo[table]=[]);const index=rows.findIndex(row=>row.id===payload.id);if(index>=0)rows[index]={...rows[index],...payload,updated_at:new Date().toISOString()};else rows.unshift({...payload,id:payload.id||crypto.randomUUID(),created_at:new Date().toISOString(),updated_at:new Date().toISOString()});return index>=0?rows[index]:rows[0]}
@@ -411,22 +413,12 @@ export async function importCreators(rows,mode='skip'){
   }
   return result;
 }
-export async function createOrderForCreator(creatorId,ownerId=null){
+export async function createOrderForCreator(creatorId,ownerId=null,details={}){
   if(!creatorId)throw new Error('Choose a creator before creating an order.');
-  return save('collaborations',{creator_id:creatorId,type:'Seeding',stage:'Confirmed — Awaiting Details',rights_status:'Not Discussed',payment_status:'Gifted',owner_id:ownerId||null,start_date:new Date().toISOString().slice(0,10),is_repeat:false});
+  return save('collaborations',{type:'Seeding',stage:'Confirmed — Awaiting Details',rights_status:'Not Discussed',payment_status:'Gifted',owner_id:ownerId||null,start_date:new Date().toISOString().slice(0,10),is_repeat:false,...normalizeWritePayload(details,'collaborations'),id:undefined,creator_id:creatorId},orderCreationPermit);
 }
-export async function createCollaborationFromOutreach(creatorId,ownerId){
-  let collaboration=null;
-  try{
-    collaboration=await createOrderForCreator(creatorId,ownerId);
-    const outreach=(await related('outreach_records','creator_id',creatorId))[0];
-    if(outreach)await save('outreach_records',{id:outreach.id,status:'Converted',converted_collaboration_id:collaboration.id});
-    return collaboration;
-  }catch(error){
-    if(!collaboration?.id)throw error;
-    try{await remove('collaborations',collaboration.id)}catch(rollbackError){console.error('Collaboration rollback failed after outreach update failure',rollbackError);throw new Error('The collaboration was created, but its outreach status could not be updated and automatic rollback failed. Do not create it again; review the new collaboration record.')}
-    throw error;
-  }
+export async function createCollaborationFromOutreach(){
+  throw new Error('Use + Order to create an order. Changing outreach status does not create orders.');
 }
 export async function cancelCollaboration(record,reason){
   const cancelledOn=new Date().toISOString().slice(0,10),note=`Cancelled ${cancelledOn}: ${reason.trim()}`,notes=[record.notes,note].filter(Boolean).join('\n');

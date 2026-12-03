@@ -80,7 +80,7 @@
       </section>
 
       <section id="collaborationsView" class="view">
-        <div class="page-heading"><div><h2>Collaboration center</h2><p>One confirmed round per record, with products, shipments and content attached.</p></div><button id="newCollaborationBtn" type="button">Create order</button></div>
+        <div class="page-heading"><div><h2>Collaboration center</h2><p>One confirmed round per record, with products, shipments and content attached.</p></div><button id="newCollaborationBtn" type="button">+ New order</button></div>
         <section id="collaborationRecords" class="surface data-surface">
           <div id="collaborationFilters" class="filter-bar">
             <label class="search-field">Search<input name="search" type="search" placeholder="Collaboration ID, creator, campaign"></label>
@@ -119,6 +119,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="./config.js?v=20261014-follower-autofetch1"></script>
   <dialog id="collaborationExportDialog" class="collaboration-export-dialog"><form method="dialog" class="dialog-form"><div class="section-head"><h2>Export selected</h2><button class="icon-button" value="cancel" aria-label="Close export preview">×</button></div><p id="collaborationExportSummary"></p><p class="muted">Only selected collaborations. Full recipient details are kept together in one cell.</p><div id="collaborationExportPreview" class="table-wrap"></div><menu><button class="secondary" value="cancel">Cancel</button><button id="downloadSelectedCollaborationsBtn" type="button">Download selected CSV</button></menu></form></dialog>
-  <script type="module" src="./src/app.js?v=20261126-order-tools"></script>
+  <script type="module" src="./src/app.js?v=20261203-order-guard"></script>
 </body>
 </html>
