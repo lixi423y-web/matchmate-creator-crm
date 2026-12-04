@@ -127,3 +127,4 @@
 #collaborationRows .collaboration-products,#collaborationRows .products-quick-edit,#collaborationRows .product-lines{min-width:0;width:100%}
 .order-shortcuts{flex-wrap:wrap;margin-bottom:16px}.order-shortcuts button{padding:8px 12px}
 #collaborationRows .collaboration-person{overflow-wrap:normal;font-size:13px}#collaborationRows .collaboration-publication .profile-link{white-space:normal;max-width:100%;font-size:12px}
+.drawer-panel footer .cancel-collaboration,.drawer-panel footer .delete-erroneous{margin-right:auto}

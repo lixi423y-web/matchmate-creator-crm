@@ -188,7 +188,7 @@ for (const token of [
 ]) assert.ok(appSource.includes(token), `unsaved-change guard must include ${token}`);
 assert.ok(!appSource.includes("renderCollaborationDrawer(editing&&tab==='overview')"), 'new order tab changes must not discard editing state');
 assert.ok(!appSource.includes("field('display_name','Display Name (optional)'"), 'new creator form must require only the Instagram Handle');
-assert.ok(appSource.includes("type==='creator'?'Add creator':'Create order'"), 'the primary order action must use plain order language');
+assert.ok(appSource.includes("record.id?'Save changes':'Create order'"), 'the primary order action must use plain order language');
 assert.ok(indexSource.includes('id="newCollaborationBtn" type="button">+ New order</button>'), 'the global order action must use plain order language');
 assert.ok(indexSource.includes('id="drawerDraftStatus"'), 'drawer must show an unsaved-change indicator');
 assert.ok(appSource.includes("related('creator_addresses','creator_id',c.creator_id)"), 'shipment tab must load the creator address automatically');
