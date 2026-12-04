@@ -159,10 +159,11 @@ const noDowngrade = await syncCollaborationStageForRecord('shipments', shippedSh
 assert.equal(noDowngrade.changed, false, 'an older workflow event must never downgrade a Published collaboration');
 assert.equal((await getOne('collaborations', workflowOrder.id)).stage, 'Published', 'Published stage must remain stable after older shipment edits');
 
-const collaboration = await createCollaborationFromOutreach(created.id, null);
+await assert.rejects(createCollaborationFromOutreach(created.id,null),/Use [+] Order/);
+const collaboration = await createOrderForCreator(created.id, null);
 assert.equal(collaboration.creator_id, created.id, 'confirmed collaboration must belong to the creator');
 const convertedOutreach = await related('outreach_records', 'creator_id', created.id);
-assert.equal(convertedOutreach[0].converted_collaboration_id, collaboration.id, 'outreach must point to the created collaboration');
+assert.notEqual(convertedOutreach[0].converted_collaboration_id, collaboration.id, 'creating an order must not silently convert outreach');
 const cancellation = await cancelCollaboration(collaboration, 'Demo smoke test');
 assert.equal(cancellation.record.stage, 'Closed', 'cancelled collaboration must be retained as closed');
 assert.equal(cancellation.activityWarning, false, 'demo cancellation must record its activity history');
@@ -188,7 +189,7 @@ for (const token of [
 assert.ok(!appSource.includes("renderCollaborationDrawer(editing&&tab==='overview')"), 'new order tab changes must not discard editing state');
 assert.ok(!appSource.includes("field('display_name','Display Name (optional)'"), 'new creator form must require only the Instagram Handle');
 assert.ok(appSource.includes("type==='creator'?'Add creator':'Create order'"), 'the primary order action must use plain order language');
-assert.ok(indexSource.includes('id="newCollaborationBtn" type="button">Create order</button>'), 'the global order action must use plain order language');
+assert.ok(indexSource.includes('id="newCollaborationBtn" type="button">+ New order</button>'), 'the global order action must use plain order language');
 assert.ok(indexSource.includes('id="drawerDraftStatus"'), 'drawer must show an unsaved-change indicator');
 assert.ok(appSource.includes("related('creator_addresses','creator_id',c.creator_id)"), 'shipment tab must load the creator address automatically');
 assert.ok(appSource.includes("body.innerHTML=context+relatedEditorForm('shipments',record,false)"), 'an empty shipment tab must open the draft form without an Add click');

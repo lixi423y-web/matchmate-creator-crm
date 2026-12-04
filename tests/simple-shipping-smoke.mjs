@@ -22,11 +22,11 @@ if(!products.length)await api.syncCollaborationProducts(c.id,[{product_id:'produ
 context=await api.shippingHandoffContext(c.id);
 await api.saveShippingHandoff({collaborationId:c.id,mode:'tracking',expected:handoffSnapshot(context),values:{carrier:'',tracking_number:'SYNTHETIC-001'}});
 context=await api.shippingHandoffContext(c.id);
-const sent=await api.saveShippingHandoff({collaborationId:c.id,mode:'direct-status',expected:handoffSnapshot(context),values:{status:'Shipped'}});
-assert.equal(sent.saved.status,'Shipped');assert.ok(sent.saved.shipped_at);
+const sentResult=await api.saveShippingHandoff({collaborationId:c.id,mode:'direct-status',expected:handoffSnapshot(context),values:{status:'Shipped'}});
+const sent={saved:await api.getOne('shipments',context.shipment.id)};assert.equal(sentResult.unchanged,true);assert.equal(sent.saved.status,'Shipped');assert.ok(sent.saved.shipped_at);
 assert.equal(sent.saved.tracking_number,'SYNTHETIC-001');assert.equal(sent.saved.carrier,null);
 assert.equal((await api.getOne('collaborations',c.id)).stage,'In Fulfillment');
-await assert.rejects(api.saveShippingHandoff({collaborationId:c.id,mode:'direct-status',expected:handoffSnapshot(context),values:{status:'Delivered'}}),/HANDOFF_CONFLICT/);
+await assert.rejects(api.saveShippingHandoff({collaborationId:c.id,mode:'direct-status',expected:'stale-snapshot',values:{status:'Delivered'}}),/HANDOFF_CONFLICT/);
 context=await api.shippingHandoffContext(c.id);
 await api.saveShippingHandoff({collaborationId:c.id,mode:'tracking',expected:handoffSnapshot(context),values:{carrier:'',tracking_number:''}});
 assert.equal((await api.getOne('shipments',sent.saved.id)).tracking_number,null);
