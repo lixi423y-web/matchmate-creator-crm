@@ -1,5 +1,5 @@
 import config from './ysd-config.js';
-import {parseAddress,iso,routes,postal} from './ysd-address.js';
+import {parseAddress,prepareAddress,iso,routes,postal} from './ysd-address.js?v=20261208-address1';
 import {shippingAddressText} from './shipping-address.js';
 import {latestShipment} from './shipping-handoff.js';
 export const quote=config.version;
@@ -12,8 +12,9 @@ export function draft(row){
  const a=shippingAddressText(addr).trim()?addr:row.creator_shipping_address||{};
  const items=(row.collaboration_products||[]).filter(i=>!i.archived_at);
  const first=items[0],p=config.products.find(p=>p.product_id===first?.product_id||[p.sku,...p.legacy_skus].includes(first?.product?.sku)||p.official_name===first?.product?.name);
- const fields=parseAddress(typeof a==='string'?a:a.full_address||a.formatted_address||'',{name:a.recipient_name||'',state:a.state||a.province||'',city:a.city||'',street:[a.address_line_1,a.address_line_2].filter(Boolean).join(', '),phone:a.phone||a.contact_phone||'',zip:a.postal_code||'',country:iso(a.country)||a.country||''});
- return{order:row.collaboration_code||row.id,creator:row.creator_name||'',raw:shippingAddressText(a),...fields,product:p,qty:first?.quantity,split:parcels.length>1};
+ const provided={name:a.recipient_name||'',state:a.state||a.province||'',city:a.city||'',street:[a.address_line_1,a.address_line_2].filter(Boolean).join(', '),phone:a.phone||a.contact_phone||'',zip:a.postal_code||'',country:iso(a.country)||a.country||''};
+ const fields=parseAddress(prepareAddress(typeof a==='string'?a:a.full_address||a.formatted_address||''),provided);
+ return{order:row.collaboration_code||row.id,creator:row.creator_name||'',raw:shippingAddressText(a),provided,...fields,product:p,qty:first?.quantity,split:parcels.length>1};
 }
 export function phoneNumber(country,value){
  let v=String(value).trim().replace(/[\s().-]/g,'').replace(/^00/,'+');

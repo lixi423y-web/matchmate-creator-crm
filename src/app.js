@@ -66,7 +66,7 @@ function bindStatic(){
   $('#exportSelectedCollaborationsBtn').addEventListener('click',()=>state.collaborationSelection.size?previewSelectedCollaborations():exportCollaborations());
   $('#exportYsdBtn').addEventListener('click',async()=>{
     const ids=[...state.collaborationSelection],epoch=authGeneration;if(!ids.length)return;
-    const result=await runAction($('#exportYsdBtn'),'Preparing YSD export',async()=>{const [{previewYsd},rows]=await Promise.all([import('./ysd-ui.js'),selectedCollaborationRows(ids)]);if(appStarted&&epoch===authGeneration)previewYsd(rows);},{buttonText:'Preparing…',inlineError:false});renderCollaborationSelection();
+    const result=await runAction($('#exportYsdBtn'),'Preparing YSD export',async()=>{const [{previewYsd},rows]=await Promise.all([import('./ysd-ui.js?v=20261208-address1'),selectedCollaborationRows(ids)]);if(appStarted&&epoch===authGeneration)previewYsd(rows);},{buttonText:'Preparing…',inlineError:false});renderCollaborationSelection();
   });
   $('#downloadSelectedCollaborationsBtn').addEventListener('click',()=>{if(!exportSelectionSnapshot.length)return;downloadCollaborationCsv(exportSelectionSnapshot,state.refs.owners,'matchmate-selected-collaborations-'+exportSelectionSnapshot.length+'.csv');$('#collaborationExportDialog').close();toast('Exported '+exportSelectionSnapshot.length+' selected collaborations.')});
   window.addEventListener('beforeunload',warnBeforeUnload);

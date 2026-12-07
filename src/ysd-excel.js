@@ -1,6 +1,6 @@
 import CFB from './vendor/ysd-cfb.mjs';
 import template,{columnStyles,orderRowHeight} from './ysd-template.js';
-import {parcel} from './ysd.js';
+import {parcel} from './ysd.js?v=20261208-address1';
 
 // Preserve the template's styles, column widths and country sheet. Insert
 // typed BIFF8 cells before the first sheet EOF, then rebase the second sheet.
